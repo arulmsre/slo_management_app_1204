@@ -1098,7 +1098,7 @@ export const sloService = {
   },
 
   // NEW: Get latest SLO calculated metrics (for current values)
-  async getLatestSLOCalculatedMetrics(sloId) {
+  /*async getLatestSLOCalculatedMetrics(sloId) {
     try {
       const { data: { user } } = await supabase?.auth?.getUser();
       if (!user) throw new Error('Not authenticated');
@@ -1157,8 +1157,53 @@ export const sloService = {
       console.error('Error in getLatestSLOCalculatedMetrics:', error);
       throw error;
     }
-  },
+  }, */
 
+async getLatestSLOCalculatedMetrics(sloId, daysBack = 30) {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not authenticated');
+
+    console.log("📊 Fetching daily SLO metrics for:", sloId);
+
+    // ✅ 1. Fetch SLO thresholds
+    const { data: slo, error: sloError } = await supabase
+      .from("slos")
+      .select("id, name, application, slo_category, target_percentage, warning_percentage")
+      .eq("id", sloId)
+      .single();
+
+    if (sloError) throw sloError;
+
+    // ✅ 2. Fetch daily aggregated actual percentages from slo_metrics
+    const { data: daily, error: dailyError } = await supabase.rpc(
+      "get_daily_slo_metrics", // optional RPC, or inline SQL below
+      { slo_id_input: sloId, days_back_input: daysBack }
+    );
+
+    if (dailyError) throw dailyError;
+
+    // ✅ 3. Merge thresholds into each datapoint
+    const result = daily.map(d => ({
+      day: d.day,
+      actualPercentage: Number(d.daily_actual_percentage),
+      targetPercentage: Number(slo.target_percentage),
+      warningPercentage: Number(slo.warning_percentage),
+      sloId: slo.id,
+      sloName: slo.name,
+      applicationName: slo.application,
+      category: slo.slo_category
+    }));
+
+    console.log("✅ Daily SLO datapoints:", result.length);
+
+    return result;
+
+  } catch (error) {
+    console.error("❌ Error in getLatestSLOCalculatedMetrics:", error);
+    throw error;
+  }
+},
   // Test API connection
   async testConnection(connectionConfig) {
     try {
