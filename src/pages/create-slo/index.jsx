@@ -284,14 +284,19 @@ const CreateSLO = () => {
               formData?.sloType === 'simple' && formData?.sliName && formData?.sliService && formData?.sliUrl?.trim() ? [{
                 name: formData?.sliName,
                 service: formData?.sliService,
-                sli_url: formData?.sliUrl, // ✅ FIXED: Use snake_case for database
-                is_critical: formData?.sliCritical || false, // ✅ FIXED: Use snake_case for database
-                call_type: formData?.sliCallType || 'parallel', // ✅ FIXED: Use snake_case for database
+                //sli_url: formData?.sliUrl, // ✅ FIXED: Use snake_case for database
+                sliUrl: formData?.sliUrl, // ✅ FIXED: Use camelCase - service layer converts to snake_case
+                isCritical: formData?.sliCritical || false, // ✅ FIXED: Use camelCase - service layer converts to snake_case
+                callType: formData?.sliCallType || 'parallel', // ✅ FIXED: Use camelCase - service layer converts to snake_case
+                //is_critical: formData?.sliCritical || false, // ✅ FIXED: Use snake_case for database
+                //call_type: formData?.sliCallType || 'parallel', // ✅ FIXED: Use snake_case for database
                 sequence: 1,
                 status: formData?.sliStatus || 'healthy',
                 weight: formData?.sliWeight || 1,
-                error_budget_allocated: formData?.sliErrorBudgetAllocated || 0, // ✅ FIXED: Use snake_case for database
-                error_budget_consumed: formData?.sliErrorBudgetConsumed || 0 // ✅ FIXED: Use snake_case for database
+                //error_budget_allocated: formData?.sliErrorBudgetAllocated || 0, // ✅ FIXED: Use snake_case for database
+                //error_budget_consumed: formData?.sliErrorBudgetConsumed || 0 // ✅ FIXED: Use snake_case for database
+                errorBudgetAllocated: formData?.sliErrorBudgetAllocated || 0, // ✅ FIXED: Use camelCase - service layer converts to snake_case
+                errorBudgetConsumed: formData?.sliErrorBudgetConsumed || 0 // ✅ FIXED: Use camelCase - service layer converts to snake_case
               }] : []
       };
 
